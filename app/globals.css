@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-archivo);
+}
+
+@theme {
+  --color-mist: #f1f6f6;
+  --color-surface: #ffffff;
+  --color-ink: #12302f;
+  --color-muted: #4b6463;
+  --color-line: #d0dedd;
+  --color-teal: #0e5f63;
+  --color-teal-deep: #0b3f42;
+  --color-teal-soft: #dcecea;
+  --color-night: #061f21;
+  --color-night-raised: #0c2f32;
+  --color-night-line: #24484b;
+  --color-fog: #a9c4c3;
+  --color-sun: #f5c662;
+  --color-sun-soft: #fcefd0;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    accent-color: var(--color-teal);
+    /* keeps anchor targets clear of the sticky header */
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--color-mist);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 112%;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* The page's one entrance: the inbox slides up into place on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .inbox-rise {
+    animation: inbox-rise 700ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes inbox-rise {
+  from {
+    transform: translateY(4rem);
+  }
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--ease-out);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-teal);
+  color: white;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-teal-deep);
+    }
+  }
+}
+
+@utility btn-quiet {
+  background: var(--color-teal-soft);
+  color: var(--color-teal-deep);
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-line);
+    }
+  }
+}
+
+@utility btn-sun {
+  background: var(--color-sun);
+  color: var(--color-night);
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-sun-soft);
+    }
+  }
+}
+
+@utility btn-night {
+  border: 1px solid var(--color-fog);
+  color: white;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-night-raised);
+    }
+  }
+}
