@@ -22,7 +22,7 @@ const pages: Record<string, Help> = {
   "/app/knowledge-base": staff("Write articles that answer common questions. Save a draft while you work, then publish it when it is ready for people to read."),
   "/app/reports": staff("Choose the dates to see how many tickets came in and how fast they were answered and resolved. You can download the numbers as CSV."),
   "/app/notifications": staff("Select a notification to go to its ticket. Mark them as read when you are done."),
-  "/app/account": staff("Change your name and password, turn on two-factor login, and choose which notifications you get."),
+  "/app/account": staff("Change your name and password, turn on two-factor login, and choose which notifications you get. You can also download your data."),
   "/app/settings/general": admins("Set your company details, portal color, business hours and holidays. Save each section after you change it."),
   "/app/settings/members": {
     owner: "Invite people and choose their role. Change a role or deactivate someone who has left. Only you can transfer ownership.",
@@ -43,7 +43,7 @@ const pages: Record<string, Help> = {
   "/portal/tickets": signedIn("These are the requests you sent. Open one to read the replies or to answer."),
   "/portal/tickets/new": signedIn("Say what is wrong in a short subject, then add the details and any files that help. You will see our replies in My tickets."),
   "/portal/tickets/:n": signedIn("Read the replies and answer below. When your problem is solved, close the ticket and rate the help you got."),
-  "/portal/profile": signedIn("Keep your name and phone number up to date so we can reach you."),
+  "/portal/profile": signedIn("Keep your name and phone number up to date so we can reach you. You can also download your data here."),
 
   "/platform": { platform: "See how SISTEAM is doing across all companies, such as how many are active, on trial or behind on payment." },
   "/platform/organizations": { platform: "Find a company, check its plan and usage, and suspend or reactivate it." },

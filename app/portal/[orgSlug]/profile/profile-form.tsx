@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "@/components/toast";
 import { Check, Field, FormError, Loaded, PageHeader, Section, SubmitButton } from "@/components/ui";
+import { YourData } from "@/components/your-data";
 import { api, type Contact, type NotificationPreferences } from "@/lib/api";
 import { useAction, useQuery } from "@/lib/hooks";
 import { requesterEvents } from "@/lib/rules";
@@ -17,6 +18,7 @@ export function Profile() {
       <div className="grid gap-6">
         <Loaded query={profile}>{(contact) => <ContactForm contact={contact} />}</Loaded>
         <EmailChoices />
+        <YourData />
       </div>
     </div>
   );

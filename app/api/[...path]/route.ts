@@ -19,12 +19,21 @@ async function backend(): Promise<Backend | undefined> {
 async function proxy(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const url = `/api/${path.join("/")}${new URL(req.url).search}`;
+  // Spelled out, because `next start` loses the method when a Request is passed on as the options.
+  const init: RequestInit & { duplex: "half" } = {
+    method: req.method,
+    headers: req.headers,
+    body: req.body,
+    duplex: "half",
+    // Emailed links answer with a redirect and a cookie, which the browser has to get itself.
+    redirect: "manual",
+  };
   const service = await backend();
-  if (service) return service.fetch(new Request(`https://backend${url}`, req));
+  if (service) return service.fetch(new Request(`https://backend${url}`, init));
 
   const api = process.env.NEXT_PUBLIC_API_URL;
   if (!api) return Response.json({ code: "not_configured", message: "The server address is not set." }, { status: 503 });
-  return fetch(`${api}${url}`, req);
+  return fetch(`${api}${url}`, init);
 }
 
 export { proxy as GET, proxy as POST, proxy as PUT, proxy as PATCH, proxy as DELETE };

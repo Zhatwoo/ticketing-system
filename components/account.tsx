@@ -3,27 +3,28 @@
 import { useState } from "react";
 import { toast } from "@/components/toast";
 import { Check, Field, FormError, PageHeader, Section, SubmitButton } from "@/components/ui";
-import { api, isMock } from "@/lib/api";
+import { api, isMock, type Me } from "@/lib/api";
 import { useAction } from "@/lib/hooks";
 import { staffEvents } from "@/lib/rules";
-import { useWorkspace } from "@/lib/workspace";
+import { YourData } from "./your-data";
 
-export function Account() {
+/** `isStaff` adds the choices that only people who answer tickets need. */
+export function Account({ me, isStaff }: { me: Me; isStaff?: boolean }) {
   return (
     <>
       <PageHeader title="My account" description="These settings are yours alone and apply in every company you belong to." />
       <div className="grid max-w-3xl gap-6">
-        <Profile />
+        <Profile me={me} />
         <Password />
-        <TwoFactor />
-        <Notifications />
+        <TwoFactor me={me} />
+        {isStaff && <Notifications me={me} />}
+        <YourData />
       </div>
     </>
   );
 }
 
-function Profile() {
-  const { me } = useWorkspace();
+function Profile({ me }: { me: Me }) {
   const [name, setName] = useState(me.name);
   const save = useAction(async () => {
     await api.auth.updateProfile({ name: name.trim() });
@@ -96,8 +97,7 @@ function Password() {
   );
 }
 
-function TwoFactor() {
-  const { me } = useWorkspace();
+function TwoFactor({ me }: { me: Me }) {
   const [password, setPassword] = useState("");
   const [setup, setSetup] = useState<{ key: string; backupCodes: string[] } | null>(null);
   const [code, setCode] = useState("");
@@ -214,8 +214,7 @@ function TwoFactor() {
   );
 }
 
-function Notifications() {
-  const { me } = useWorkspace();
+function Notifications({ me }: { me: Me }) {
   const [preferences, setPreferences] = useState(me.notificationPreferences);
   const save = useAction(async () => {
     await api.me.saveNotificationPreferences(preferences);

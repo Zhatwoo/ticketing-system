@@ -114,6 +114,12 @@ export function PortalShell({ children }: { children: ReactNode }) {
         <Link href="/" className="text-link">
           SISTEAM
         </Link>
+        <Link href="/privacy" className="text-link ml-4 inline-block py-2.5">
+          Privacy notice
+        </Link>
+        <Link href="/terms" className="text-link ml-4 inline-block py-2.5">
+          Terms of service
+        </Link>
       </footer>
     </PortalContext>
   );

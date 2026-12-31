@@ -42,6 +42,7 @@ type Org = {
   notifications: (T.Notification & { userId: string })[];
   invoices: T.Invoice[];
   paymentMethod: T.Billing["paymentMethod"];
+  customDomain?: string | null;
 };
 type Db = {
   sessionUserId: string | null;
@@ -256,7 +257,7 @@ function seed(): Db {
   const liza = user("u-liza", "Liza Tan", "liza@customer.example");
   const rico = user("u-rico", "Rico Velasco", "rico@northwind.example");
   const tess = user("u-tess", "Tess Luna", "tess@luntian.example");
-  const noel = user("u-noel", "Noel Garcia", "admin@sisteam.example", true);
+  const noel = { ...user("u-noel", "Noel Garcia", "admin@sisteam.example", true), twoFactorEnabled: true };
   const t = now();
 
   const acme = newOrg(
@@ -508,7 +509,10 @@ const anyMember = (c: Ctx) => {
 const staffOnly = (c: Ctx) => void (isStaff(anyMember(c)) || forbidden());
 const adminOnly = (c: Ctx) => void (isAdmin(anyMember(c)) || forbidden());
 const ownerOnly = (c: Ctx) => void (anyMember(c) === "owner" || forbidden());
-const platformOnly = (c: Ctx) => void (signedIn(c).isPlatformAdmin || forbidden());
+const platformOnly = (c: Ctx) => {
+  if (!signedIn(c).isPlatformAdmin) forbidden();
+  if (!c.me!.twoFactorEnabled) fail(403, "two_factor_required", "Turn on two-factor login on your account page to open the platform area.");
+};
 const audit = (c: Ctx, action: string, target: string) =>
   c.org.audit.unshift({ id: id(), actor: signedIn(c).name, action, target, createdAt: now() });
 const event = (t: StoredTicket, actor: string, text: string) => {
@@ -783,6 +787,14 @@ const routes: Record<string, Handler> = {
     backupCodes,
   }),
   "POST /auth/two-factor/disable": (c) => void (signedIn(c).twoFactorEnabled = false),
+  "POST /auth/delete-user": (c) => {
+    const me = signedIn(c);
+    const owned = c.db.orgs.find((o) => o.members.some((m) => m.id === me.id && m.role === "owner"));
+    if (owned) fail(409, "OWNS_COMPANY", `You own ${owned.info.name}. Give it to someone else or delete it first.`);
+    for (const org of c.db.orgs) org.members = org.members.filter((m) => m.id !== me.id);
+    c.db.users = c.db.users.filter((u) => u.id !== me.id);
+    c.db.sessionUserId = null;
+  },
 
   // Signed-in user
   "GET /me": (c) => signedIn(c),
@@ -795,6 +807,10 @@ const routes: Record<string, Handler> = {
       const visible = isStaff(member.role) ? open : open.filter((t) => t.requester.email === me.email);
       return [{ slug: org.info.slug, name: org.info.name, role: member.role, openTickets: visible.length }];
     });
+  },
+  "GET /me/export": (c) => {
+    const me = signedIn(c);
+    return { account: me, tickets: c.db.orgs.flatMap((o) => o.tickets.filter((t) => t.requester.email === me.email)) };
   },
   "PUT /me/notification-preferences": (c) => void (signedIn(c).notificationPreferences = c.body),
   "GET /plans": (c) => c.db.plans,
@@ -855,6 +871,27 @@ const routes: Record<string, Handler> = {
     c.org.members.find((m) => m.id === c.me!.id)!.role = "admin";
     next.role = "owner";
     audit(c, "Transferred ownership", next.name);
+  },
+  "GET /orgs/:org/export": (c) => (ownerOnly(c), audit(c, "Exported all company data", c.org.info.name), c.org),
+  "DELETE /orgs/:org": (c) => {
+    ownerOnly(c);
+    if (c.body.slug !== c.org.info.slug) fail(400, "invalid_input", `Type ${c.org.info.slug} to delete this company.`);
+    c.db.orgs = c.db.orgs.filter((o) => o !== c.org);
+  },
+  "GET /orgs/:org/custom-domain": (c): T.CustomDomain => (
+    adminOnly(c), { isAvailable: true, domain: c.org.customDomain ?? null, target: "sisteam.example", isActive: false }
+  ),
+  "PUT /orgs/:org/custom-domain": (c) => {
+    adminOnly(c);
+    needs(c, "custom_domain");
+    if (c.db.orgs.some((o) => o.customDomain === c.body.domain)) fail(409, "domain_taken", "Another company already uses this domain.");
+    c.org.customDomain = c.body.domain;
+    audit(c, "Added a custom domain", c.body.domain);
+  },
+  "DELETE /orgs/:org/custom-domain": (c) => {
+    adminOnly(c);
+    c.org.customDomain = null;
+    audit(c, "Removed the custom domain", c.org.info.name);
   },
   "GET /orgs/:org/members": (c) => (staffOnly(c), c.org.members),
   "PATCH /orgs/:org/members/:id": (c) => {
@@ -1226,7 +1263,7 @@ export async function handle(method: Method, url: string, body: unknown): Promis
   const role = org?.members.find((m) => m.id === me?.id && m.isActive)?.role ?? null;
 
   // A suspended company is read-only for its staff, but requesters can still send tickets.
-  const stillAllowed = parts[3] === "billing" || parts[3] === "notifications";
+  const stillAllowed = parts[3] === "billing" || parts[3] === "notifications" || (method === "DELETE" && parts.length === 3);
   if (org?.info.subscription.status === "suspended" && method !== "GET" && role && isStaff(role) && !stillAllowed)
     return fail(403, "subscription_suspended", "This company is suspended, so nothing can be changed. The owner can pay on the Billing page.");
 

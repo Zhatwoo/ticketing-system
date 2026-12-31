@@ -29,6 +29,14 @@ export function PublicShell({ children, narrow, signedIn }: { children: ReactNod
       <main className={`${wrap} flex-1 py-10 sm:py-16`}>
         {narrow ? <div className="mx-auto w-full max-w-md rounded-xl border border-line bg-surface p-5 sm:p-8">{children}</div> : children}
       </main>
+      <footer className={`${wrap} flex flex-wrap gap-x-6 py-6 text-sm`}>
+        <Link href="/privacy" className="text-link py-2.5">
+          Privacy notice
+        </Link>
+        <Link href="/terms" className="text-link py-2.5">
+          Terms of service
+        </Link>
+      </footer>
     </>
   );
 }

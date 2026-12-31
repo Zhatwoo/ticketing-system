@@ -9,6 +9,7 @@ import { Field, FormError, Loaded, PageHeader, Section } from "@/components/ui";
 import { PlanGate } from "@/components/workspace-shell";
 import { api, type Report } from "@/lib/api";
 import { formatMinutes } from "@/lib/format";
+import { download } from "@/lib/download";
 import { useNow, useQuery } from "@/lib/hooks";
 import { useWorkspace } from "@/lib/workspace";
 import { toCsv } from "./csv";
@@ -46,15 +47,10 @@ function ReportPage() {
 
   const report = useQuery(`report:${slug}:${range.from}:${range.to}`, () => api.reports.summary(slug, range.from, range.to));
 
-  function download() {
+  function downloadCsv() {
     if (!report.data) return;
     // The byte order mark tells Excel that the file is UTF-8, so names like Peña stay intact.
-    const url = URL.createObjectURL(new Blob(["\ufeff", toCsv(csvRows(report.data, range))], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${slug}-report-${range.from}-to-${range.to}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    download(`${slug}-report-${range.from}-to-${range.to}.csv`, ["\ufeff", toCsv(csvRows(report.data, range))], "text/csv;charset=utf-8");
     toast("CSV downloaded");
   }
 
@@ -63,7 +59,7 @@ function ReportPage() {
       <PageHeader
         title="Reports"
         actions={
-          <button type="button" onClick={download} disabled={!report.data} className="btn btn-primary disabled:opacity-60">
+          <button type="button" onClick={downloadCsv} disabled={!report.data} className="btn btn-primary disabled:opacity-60">
             Download CSV
           </button>
         }

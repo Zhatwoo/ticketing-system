@@ -25,18 +25,18 @@ export const api = {
   // Better Auth paths. `next` is where the emailed link returns to.
   auth: {
     signIn: (input: { email: string; password: string }) =>
-      http.auth<{ twoFactorRedirect?: boolean }>("/sign-in/email", input),
+      http.authChecked<{ twoFactorRedirect?: boolean }>("/sign-in/email", input),
     verifyTwoFactor: (code: string) => http.auth("/two-factor/verify-totp", { code }),
     /** Each backup code works once, for people who lost their phone. */
     verifyBackupCode: (code: string) => http.auth("/two-factor/verify-backup-code", { code }),
-    sendMagicLink: (email: string, next: string) => http.auth("/sign-in/magic-link", { email, callbackURL: next }),
+    sendMagicLink: (email: string, next: string) => http.authChecked("/sign-in/magic-link", { email, callbackURL: next }),
     signUp: (input: { name: string; email: string; password: string }, next: string) =>
-      http.auth("/sign-up/email", { ...input, callbackURL: next }),
+      http.authChecked("/sign-up/email", { ...input, callbackURL: next }),
     signOut: () => http.auth("/sign-out"),
     sendVerificationEmail: (email: string, next: string) =>
-      http.auth("/send-verification-email", { email, callbackURL: next }),
+      http.authChecked("/send-verification-email", { email, callbackURL: next }),
     requestPasswordReset: (email: string) =>
-      http.auth("/request-password-reset", { email, redirectTo: "/reset-password" }),
+      http.authChecked("/request-password-reset", { email, redirectTo: "/reset-password" }),
     resetPassword: (token: string, newPassword: string) => http.auth("/reset-password", { token, newPassword }),
     updateProfile: (input: { name: string }) => http.auth("/update-user", input),
     changePassword: (currentPassword: string, newPassword: string) =>
@@ -44,6 +44,8 @@ export const api = {
     enableTwoFactor: (password: string) =>
       http.auth<{ totpURI: string; backupCodes: string[] }>("/two-factor/enable", { password }),
     disableTwoFactor: (password: string) => http.auth("/two-factor/disable", { password }),
+    /** Refused while the person owns a company. */
+    deleteAccount: (password: string) => http.auth("/delete-user", { password }),
   },
 
   me: {
@@ -53,6 +55,7 @@ export const api = {
       return { ...me, notificationPreferences: { ...defaultNotifications(), ...me.notificationPreferences } };
     },
     organizations: () => http.get<T.MyOrganization[]>("/me/organizations"),
+    export: () => http.get<object>("/me/export"),
     saveNotificationPreferences: (input: T.NotificationPreferences) =>
       http.put("/me/notification-preferences", input),
   },
@@ -78,6 +81,12 @@ export const api = {
       input: Partial<Pick<T.Organization, "name" | "color" | "timezone" | "supportEmail" | "businessHours" | "logoUrl">>,
     ) => http.patch(org(slug), input),
     transferOwnership: (slug: string, memberId: string) => http.post(`${org(slug)}/transfer-ownership`, { memberId }),
+    export: (slug: string) => http.get<object>(`${org(slug)}/export`),
+    /** `typed` is what the owner wrote to confirm; the backend compares it with the slug. */
+    remove: (slug: string, typed: string) => http.del(org(slug), { slug: typed }),
+    customDomain: (slug: string) => http.get<T.CustomDomain>(`${org(slug)}/custom-domain`),
+    addCustomDomain: (slug: string, domain: string) => http.put(`${org(slug)}/custom-domain`, { domain }),
+    removeCustomDomain: (slug: string) => http.del(`${org(slug)}/custom-domain`),
   },
 
   members: {
