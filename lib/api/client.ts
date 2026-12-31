@@ -42,7 +42,7 @@ async function send(method: Method, url: string, body?: unknown): Promise<unknow
   const isForm = body instanceof FormData;
   let res: Response;
   try {
-    // Same origin: next.config.ts forwards /api to the backend, so the session cookie just works.
+    // Same origin: app/api/[...path]/route.ts forwards /api to the backend, so the session cookie just works.
     res = await fetch(url, {
       method,
       headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
