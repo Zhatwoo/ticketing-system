@@ -49,7 +49,7 @@ export function Tabs({ label, items, layout = "top" }: Props) {
             aria-controls={`${id}-panel-${i}`}
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
-            className={`min-h-11 rounded-lg px-4 text-left font-medium transition-colors duration-150 ${
+            className={`min-h-11 rounded-lg px-4 text-left font-medium transition-[color,background-color,scale] duration-150 active:scale-[0.98] ${
               side ? "lg:py-4 lg:text-xl" : ""
             } ${
               i === active

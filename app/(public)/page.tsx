@@ -1,8 +1,11 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import { Disclosure } from "@/components/disclosure";
+import { ArticleDemo, RuleDemo, SlaDemo, WorkloadDemo } from "@/components/landing-demos";
 import { PlanPicker } from "@/components/plan-picker";
 import { SupportInbox } from "@/components/support-inbox";
 import { Tabs } from "@/components/tabs";
+import { Icon } from "@/components/ui";
 import customerPhoto from "@/public/photos/customer-support.jpg";
 import heroPhoto from "@/public/photos/hero-office.jpg";
 import hrPhoto from "@/public/photos/hr.jpg";
@@ -45,31 +48,23 @@ const teams: { label: string; photo: StaticImageData; alt: string; text: string;
   },
 ];
 
-const slaTargets = [
-  ["Urgent", "1 hour", "4 hours"],
-  ["High", "4 hours", "1 day"],
-  ["Normal", "8 hours", "3 days"],
-  ["Low", "1 day", "5 days"],
-];
-
-const articles = [
-  ["How to reset your password", "Public"],
-  ["Change your delivery address", "Public"],
-  ["File a leave request", "Internal"],
-];
-
-const ticketsByTeam: [string, number][] = [
-  ["Customer support", 36],
-  ["IT", 24],
-  ["HR", 9],
-];
-
 const roles = [
-  ["Owner", "Does everything, including the subscription."],
-  ["Admin", "Manages members and settings, and answers tickets."],
-  ["Agent", "Sees all company tickets, assigns them, sets priority and writes internal notes."],
-  ["Employee", "Creates tickets and follows their own."],
-  ["Customer", "Creates tickets and follows their own, from outside the company."],
+  { role: "Owner", text: "Does everything, including the subscription." },
+  { role: "Admin", text: "Manages members and settings, and answers tickets." },
+  { role: "Agent", text: "Answers tickets from the whole company." },
+  { role: "Employee", text: "Asks for help from inside the company." },
+  { role: "Customer", text: "Asks for help from outside the company." },
+];
+
+/** Each ability belongs to the first `upTo` roles in the list above. */
+const abilities = [
+  { text: "Create tickets and follow them", upTo: 5 },
+  { text: "Read internal help articles", upTo: 4 },
+  { text: "See all company tickets", upTo: 3 },
+  { text: "Assign tickets and set priority", upTo: 3 },
+  { text: "Write internal notes", upTo: 3 },
+  { text: "Manage members and settings", upTo: 2 },
+  { text: "Manage the subscription", upTo: 1 },
 ];
 
 const companies = [
@@ -107,8 +102,6 @@ const faq = [
     a: "The ticket opens again. If nobody replies for 3 days, it closes by itself.",
   },
 ];
-
-const mark = "rounded bg-sun px-2 text-night box-decoration-clone";
 
 export default function LandingPage() {
   return (
@@ -216,40 +209,17 @@ export default function LandingPage() {
               <h2 className={h2}>Your team knows what to answer first</h2>
               <p className="mt-6 max-w-prose text-lg text-fog">
                 Each priority has a target time. Only business hours count, and you get a warning when 75% of the time is
-                used.
+                used. Drag the slider to see which ticket needs an answer first.
               </p>
             </div>
-            <table className="w-full text-left">
-              <caption className="pb-4 text-left text-fog">Default targets in business time. You can change them.</caption>
-              <thead className="text-sm text-fog sm:text-base">
-                <tr>
-                  <th scope="col" className="pr-3 pb-3 font-normal">Priority</th>
-                  <th scope="col" className="pr-3 pb-3 font-normal">First reply</th>
-                  <th scope="col" className="pb-3 font-normal">Resolved</th>
-                </tr>
-              </thead>
-              <tbody className="text-lg sm:text-3xl">
-                {slaTargets.map(([priority, first, resolved]) => (
-                  <tr key={priority} className="border-t border-night-line">
-                    <th scope="row" className="py-4 pr-3 font-semibold sm:py-5">{priority}</th>
-                    <td className="py-4 pr-3 sm:py-5">{first}</td>
-                    <td className="py-4 sm:py-5">{resolved}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <SlaDemo />
           </div>
         </section>
 
         <section className="bg-surface">
           <div className={`${wrap} py-20 sm:py-32`}>
             <h2 className={`${h2} max-w-[20ch]`}>Write a rule once, and tickets sort themselves</h2>
-            <p className="mt-10 max-w-[30ch] text-2xl leading-[1.55] font-medium sm:text-4xl sm:leading-[1.5]">
-              When the category is <span className={mark}>Printer</span>, send it to{" "}
-              <span className={mark}>IT Support</span>, set the priority to <span className={mark}>High</span> and give
-              it to the <span className={mark}>next agent</span>.
-            </p>
-            <p className="mt-6 text-muted">An example rule. You choose the conditions and the actions.</p>
+            <RuleDemo />
 
             <div className="mt-20 grid gap-14 border-t border-line pt-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
               <div>
@@ -257,34 +227,14 @@ export default function LandingPage() {
                 <p className="mt-3 max-w-prose text-lg text-muted">
                   Publish help articles for customers, or keep them internal for employees.
                 </p>
-                <ul className="mt-6 divide-y divide-line border-y border-line text-lg">
-                  {articles.map(([title, access]) => (
-                    <li key={title} className="flex items-baseline justify-between gap-4 py-4">
-                      <span className="font-medium">{title}</span>
-                      <span className="text-base text-muted">{access}</span>
-                    </li>
-                  ))}
-                </ul>
+                <ArticleDemo />
               </div>
               <div>
                 <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">See where work piles up</h3>
                 <p className="mt-3 text-lg text-muted">
                   Follow ticket volume, reply times and customer ratings, then export to CSV.
                 </p>
-                <figure className="mt-6">
-                  <ul className="grid gap-4">
-                    {ticketsByTeam.map(([team, count]) => (
-                      <li key={team}>
-                        <div className="flex justify-between gap-4">
-                          <span>{team}</span>
-                          <span className="font-semibold tabular-nums">{count}</span>
-                        </div>
-                        <div className="mt-1 h-3 bg-teal" style={{ width: `${(count / 36) * 100}%` }} />
-                      </li>
-                    ))}
-                  </ul>
-                  <figcaption className="mt-4 text-sm text-muted">Tickets this week, sample data</figcaption>
-                </figure>
+                <WorkloadDemo />
               </div>
             </div>
           </div>
@@ -320,14 +270,36 @@ export default function LandingPage() {
 
         <section id="roles" className={`${wrap} py-20 sm:py-32`}>
           <h2 className={h2}>Everyone sees only what they need</h2>
-          <dl className="mt-10 border-b border-line sm:mt-14">
-            {roles.map(([role, can]) => (
-              <div key={role} className="grid gap-1 border-t border-line py-5 md:grid-cols-[1fr_2fr] md:items-baseline md:gap-8">
-                <dt className="text-2xl font-semibold tracking-tight">{role}</dt>
-                <dd className="max-w-prose text-lg text-muted">{can}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="mt-10 sm:mt-14">
+            <Tabs
+              label="Roles"
+              layout="side"
+              items={roles.map(({ role, text }, i) => ({
+                label: role,
+                panel: (
+                  <div className="h-full rounded-lg bg-surface p-5 sm:p-8">
+                    <p className="text-xl font-medium sm:text-2xl">{text}</p>
+                    <ul className="mt-5 divide-y divide-line border-t border-line text-lg">
+                      {abilities.map((a) => {
+                        const can = i < a.upTo;
+                        return (
+                          <li key={a.text} className={`flex items-center gap-4 py-3 ${can ? "" : "text-muted"}`}>
+                            <span className={`rounded-full p-1 ${can ? "bg-teal text-white" : "bg-mist"}`}>
+                              <Icon name={can ? "check" : "close"} className="size-4" />
+                            </span>
+                            <span>
+                              <span className="sr-only">{can ? "Can: " : "Cannot: "}</span>
+                              {a.text}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ),
+              }))}
+            />
+          </div>
         </section>
 
         <section id="plans" className="bg-surface">
@@ -344,21 +316,9 @@ export default function LandingPage() {
           <h2 className={h2}>Common questions</h2>
           <div className="border-b border-line">
             {faq.map((item) => (
-              <details key={item.q} name="faq" className="group border-t border-line">
-                <summary className="flex list-none items-center justify-between gap-4 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
-                  {item.q}
-                  <svg
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                    className="size-5 shrink-0 fill-none stroke-teal stroke-2 transition-transform duration-200 ease-out group-open:rotate-180"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="m5 7.5 5 5 5-5" />
-                  </svg>
-                </summary>
-                <p className="max-w-prose pb-6 text-muted">{item.a}</p>
-              </details>
+              <Disclosure key={item.q} name="faq" title={item.q}>
+                {item.a}
+              </Disclosure>
             ))}
           </div>
         </section>

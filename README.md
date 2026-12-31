@@ -29,8 +29,15 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Cloudflare
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Production runs on Cloudflare Workers through [vinext](https://github.com/cloudflare/vinext). `npm run dev` stays the everyday command; before a deploy, check the site in the Workers runtime:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build:vinext
+npm run start:vinext
+```
+
+Run `build` and `build:vinext` one after the other: both write `.next/types`, so running them together fails the type check.
+
+To deploy, put the site's own address in `NEXT_PUBLIC_API_URL` and run `npm run deploy`. The value is read at build time, and an empty one publishes the sample data. The domain's `/api/*` route must point to the backend Worker (see the backend README).
