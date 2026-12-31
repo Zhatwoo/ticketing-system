@@ -248,7 +248,22 @@ export function RegisterForm({ defaultNext, loginHref }: { defaultNext: string; 
           </Field>
           <Check label="Show password" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
         </div>
-        <Check label="I agree to the terms of service and the privacy notice" name="terms" required />
+        <Check
+          label={
+            <>
+              I agree to the{" "}
+              <Link href="/terms" target="_blank" className="text-link">
+                terms of service
+              </Link>{" "}
+              and the{" "}
+              <Link href="/privacy" target="_blank" className="text-link">
+                privacy notice
+              </Link>
+            </>
+          }
+          name="terms"
+          required
+        />
         <FormError error={register.error} />
         <SubmitButton pending={register.pending}>Create account</SubmitButton>
       </form>

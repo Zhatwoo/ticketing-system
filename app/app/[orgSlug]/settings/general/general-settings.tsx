@@ -12,14 +12,18 @@ import { useAction } from "@/lib/hooks";
 import { maxFileSize, textOn } from "@/lib/rules";
 import { useWorkspace } from "@/lib/workspace";
 import { ListEditor, notBlank } from "../_components/list-editor";
+import { CompanyData } from "./company-data";
+import { CustomDomain } from "./custom-domain";
 
 export function GeneralSettings() {
+  const { org } = useWorkspace();
   return (
     <>
       <PageHeader title="General" description="Your company's details, how the portal looks, and when you are open." />
       <div className="grid gap-6">
         <Profile />
         <Branding />
+        <CustomDomain />
         <Hours />
         <ListEditor
           title="Holidays"
@@ -39,6 +43,7 @@ export function GeneralSettings() {
             </>
           )}
         />
+        {org.role === "owner" && <CompanyData />}
       </div>
     </>
   );

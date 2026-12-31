@@ -67,6 +67,16 @@ export type Organization = {
   role: Role;
 };
 
+/** A company's own web address. It sends visitors to their portal. */
+export type CustomDomain = {
+  /** False until the server is connected to Cloudflare. */
+  isAvailable: boolean;
+  domain: string | null;
+  /** Where the domain's CNAME record has to point. */
+  target: string;
+  isActive: boolean;
+};
+
 /** What a visitor who is not signed in may see of a company. */
 export type PublicOrganization = Pick<Organization, "name" | "slug" | "logoUrl" | "color">;
 

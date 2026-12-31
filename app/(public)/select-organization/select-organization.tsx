@@ -69,6 +69,9 @@ export function SelectOrganization() {
                 <Link href="/onboarding" className={`btn ${organizations.length ? "btn-quiet" : "btn-primary"}`}>
                   Create a company
                 </Link>
+                <Link href="/account" className="btn btn-quiet">
+                  My account
+                </Link>
                 {me.isPlatformAdmin && (
                   <Link href="/platform" className="btn btn-quiet">
                     Open platform admin

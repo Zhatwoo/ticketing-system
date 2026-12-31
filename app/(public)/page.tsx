@@ -345,6 +345,12 @@ export default function LandingPage() {
                 {l.label}
               </a>
             ))}
+            <Link href="/privacy" className="rounded-md px-3 py-2.5 text-fog hover:text-white">
+              Privacy
+            </Link>
+            <Link href="/terms" className="rounded-md px-3 py-2.5 text-fog hover:text-white">
+              Terms
+            </Link>
           </nav>
         </div>
       </footer>

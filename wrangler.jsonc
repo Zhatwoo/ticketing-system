@@ -3,6 +3,9 @@
   "name": "ticketing-system",
   "compatibility_date": "2026-12-01",
   "main": "vinext/server/fetch-handler",
+  "services": [
+    { "binding": "BACKEND", "service": "ticketing-system-backend" }
+  ],
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",

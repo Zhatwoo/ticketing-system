@@ -1,3 +1,5 @@
+import { captchaToken } from "../captcha.ts";
+
 export class ApiError extends Error {
   statusCode: number;
   code: string;
@@ -36,16 +38,16 @@ function withQuery(path: string, query?: Query) {
   return params.size ? `${path}?${params}` : path;
 }
 
-async function send(method: Method, url: string, body?: unknown): Promise<unknown> {
+async function send(method: Method, url: string, body?: unknown, headers?: Record<string, string>): Promise<unknown> {
   if (isMock) return (await import("./mock")).handle(method, url, body);
 
   const isForm = body instanceof FormData;
   let res: Response;
   try {
-    // Same origin: next.config.ts forwards /api to the backend, so the session cookie just works.
+    // Same origin: app/api/[...path]/route.ts forwards /api to the backend, so the session cookie just works.
     res = await fetch(url, {
       method,
-      headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+      headers: body === undefined || isForm ? headers : { "Content-Type": "application/json", ...headers },
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
@@ -68,8 +70,8 @@ async function send(method: Method, url: string, body?: unknown): Promise<unknow
   return data;
 }
 
-async function request<T>(method: Method, url: string, body?: unknown): Promise<T> {
-  const data = await send(method, url, body);
+async function request<T>(method: Method, url: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+  const data = await send(method, url, body, headers);
   if (method !== "GET") refreshQueries();
   return data as T;
 }
@@ -80,7 +82,12 @@ export const http = {
   post: <T = void>(path: string, body?: unknown) => request<T>("POST", v1 + path, body),
   put: <T = void>(path: string, body?: unknown) => request<T>("PUT", v1 + path, body),
   patch: <T = void>(path: string, body?: unknown) => request<T>("PATCH", v1 + path, body),
-  del: (path: string) => request<void>("DELETE", v1 + path),
+  del: (path: string, body?: unknown) => request<void>("DELETE", v1 + path, body),
   /** Better Auth lives outside /api/v1. */
   auth: <T = void>(path: string, body?: unknown) => request<T>("POST", `/api/auth${path}`, body ?? {}),
+  /** For the forms a robot could misuse; the backend's list of these paths is in src/auth/auth.ts. */
+  authChecked: async <T = void>(path: string, body: unknown) => {
+    const token = await captchaToken();
+    return request<T>("POST", `/api/auth${path}`, body, token ? { "x-captcha-response": token } : undefined);
+  },
 };
